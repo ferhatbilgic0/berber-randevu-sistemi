@@ -7,5 +7,15 @@
 	root * /app
 	encode gzip
 
-	php_server
+	# Statik dosyalara doğrudan eriş
+	@static file
+	handle @static {
+		file_server
+	}
+
+	# Diğer her şeyi index.php'ye yönlendir
+	handle {
+		rewrite * /index.php{path}
+		php_server
+	}
 }
