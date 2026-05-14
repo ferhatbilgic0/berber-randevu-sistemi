@@ -6,8 +6,8 @@
 # /config.php
 
 # Build çıktıları
-/assets/js/**/*.min.js
-/assets/css/**/*.min.css
+# /assets/js/**/*.min.js  ← kaldırıldı, min dosyaları gerekli
+# /assets/css/**/*.min.css  ← kaldırıldı, CSS dosyaları gerekli
 /assets/vendor/
 /build/
 
