@@ -394,7 +394,7 @@ class Barber extends EA_Controller
                 }
             }
 
-            $current += 3600; // 1 saat ilerle
+            $current += $duration * 60; // Hizmet süresi kadar ilerle
         }
 
         return $available;
@@ -425,7 +425,7 @@ class Barber extends EA_Controller
 
             $occupancy[$time_slot] = $count > 0 ? 100 : 0;
 
-            $current += 3600;
+            $current += $duration * 60; // Hizmet süresi kadar ilerle
         }
 
         return $occupancy;
