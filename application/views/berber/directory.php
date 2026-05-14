@@ -67,7 +67,7 @@
             $name = trim(($p['first_name'] ?? '') . ' ' . ($p['last_name'] ?? ''));
             $city = $p['city'] ?? '';
             $phone = $p['phone_number'] ?? ($p['mobile_number'] ?? '');
-            $book = site_url('barber') . '?provider=' . (int) $p['id'];
+            $book = site_url('barber/index') . '?provider=' . (int) $p['id'];
             ?>
             <article class="card">
                 <div>
