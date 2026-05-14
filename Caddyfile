@@ -7,13 +7,5 @@
 	root * /app
 	encode gzip
 
-	php_server {
-		index index.php
-	}
-
-	@notStatic {
-		not file
-	}
-
-	rewrite @notStatic /index.php/{path}
+	php_server
 }
