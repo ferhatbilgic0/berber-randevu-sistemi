@@ -32,7 +32,7 @@ class Config
 
     const BASE_URL = 'https://berber-randevu-production-f081.up.railway.app';
     const LANGUAGE = 'turkish';
-    const DEBUG_MODE = false;
+    const DEBUG_MODE = true;
 
     // ------------------------------------------------------------------------
     // DATABASE SETTINGS
