@@ -1,0 +1,294 @@
+/* =============================================================================
+   Berber Randevu Sistemi — Stil Dosyası
+   ============================================================================= */
+
+/* --- Temel --- */
+
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
+body {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    min-height: 100vh;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    margin: 0;
+    padding: 1rem 0;
+    color: #212529;
+}
+
+/* --- Kart Kapsayıcı --- */
+
+.booking-container {
+    max-width: 620px;
+    margin: 0 auto;
+    background: #fff;
+    border-radius: 16px;
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
+    overflow: hidden;
+}
+
+/* --- Başlık --- */
+
+.header {
+    background: linear-gradient(45deg, #2c3e50, #34495e);
+    color: #fff;
+    padding: 2rem;
+    text-align: center;
+}
+
+.header h1 {
+    margin: 0 0 0.4rem;
+    font-size: 1.75rem;
+}
+
+.header p {
+    margin: 0;
+    opacity: 0.85;
+    font-size: 0.95rem;
+}
+
+/* --- İçerik Alanı --- */
+
+.p-4 {
+    padding: 1.75rem;
+}
+
+/* --- Grid --- */
+
+.row {
+    display: flex;
+    flex-wrap: wrap;
+    margin: 0 -0.5rem;
+}
+
+.col-md-6 {
+    flex: 0 0 50%;
+    padding: 0 0.5rem;
+}
+
+/* --- Boşluklar --- */
+
+.mb-4 { margin-bottom: 1.5rem; }
+
+/* --- Form Elemanları --- */
+
+.form-label {
+    display: block;
+    margin-bottom: 0.4rem;
+    font-weight: 600;
+    color: #495057;
+    font-size: 0.95rem;
+}
+
+.form-control {
+    display: block;
+    width: 100%;
+    padding: 0.7rem 0.9rem;
+    font-size: 1rem;
+    border: 2px solid #dee2e6;
+    border-radius: 8px;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    background: #fff;
+    color: #212529;
+}
+
+.form-control:focus {
+    border-color: #4a90d9;
+    outline: 0;
+    box-shadow: 0 0 0 3px rgba(74, 144, 217, 0.2);
+}
+
+select.form-control {
+    cursor: pointer;
+}
+
+/* --- Saat Slotları --- */
+
+.time-slots-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    min-height: 2.5rem;
+}
+
+.time-slot {
+    padding: 0.55rem 0.9rem;
+    border: 2px solid #dee2e6;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 0.9rem;
+    background: #fff;
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+    line-height: 1;
+}
+
+.time-slot.available {
+    background: #d4edda;
+    border-color: #28a745;
+    color: #155724;
+}
+
+.time-slot.busy {
+    background: #f8d7da;
+    border-color: #dc3545;
+    color: #721c24;
+    cursor: not-allowed;
+    opacity: 0.7;
+}
+
+.time-slot.selected {
+    background: #2d6a4f !important;
+    border-color: #2d6a4f !important;
+    color: #fff !important;
+    transform: scale(1.06);
+    box-shadow: 0 4px 12px rgba(45, 106, 79, 0.35);
+}
+
+.time-slot.available:hover:not(.selected) {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+}
+
+/* --- Doluluk Göstergesi --- */
+
+.legend {
+    display: flex;
+    gap: 1.5rem;
+    margin-bottom: 0.75rem;
+    font-size: 0.85rem;
+    color: #495057;
+}
+
+.legend-item {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+}
+
+.legend-color {
+    width: 18px;
+    height: 18px;
+    border-radius: 4px;
+    flex-shrink: 0;
+}
+
+.available-color {
+    background: #d4edda;
+    border: 2px solid #28a745;
+}
+
+.busy-color {
+    background: #f8d7da;
+    border: 2px solid #dc3545;
+}
+
+/* --- Mesaj Kutusu --- */
+
+.booking-message {
+    padding: 0.85rem 1rem;
+    border-radius: 8px;
+    margin-bottom: 1rem;
+    font-weight: 500;
+    font-size: 0.95rem;
+}
+
+.booking-message.success {
+    background: #d4edda;
+    color: #155724;
+    border: 1px solid #c3e6cb;
+}
+
+.booking-message.error {
+    background: #f8d7da;
+    color: #721c24;
+    border: 1px solid #f5c6cb;
+}
+
+/* --- Randevu Al Butonu --- */
+
+.btn-book {
+    display: block;
+    width: 100%;
+    padding: 0.9rem;
+    font-size: 1.05rem;
+    font-weight: 700;
+    text-align: center;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    background: linear-gradient(45deg, #28a745, #20c997);
+    color: #fff;
+    transition: transform 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+}
+
+.btn-book:hover:not(:disabled) {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(40, 167, 69, 0.35);
+}
+
+.btn-book:disabled {
+    background: #adb5bd;
+    cursor: not-allowed;
+    transform: none;
+    box-shadow: none;
+}
+
+/* --- Geri Linki --- */
+
+.back-link {
+    text-align: center;
+    margin-top: 1.25rem;
+    font-size: 0.9rem;
+}
+
+.back-link a {
+    color: #2d6a4f;
+    text-decoration: none;
+}
+
+.back-link a:hover {
+    text-decoration: underline;
+}
+
+/* --- Yardımcı --- */
+
+.text-muted {
+    color: #6c757d;
+    font-size: 0.9rem;
+}
+
+.text-danger {
+    color: #dc3545;
+    font-size: 0.9rem;
+}
+
+/* --- Responsive --- */
+
+@media (max-width: 600px) {
+    body {
+        padding: 0;
+    }
+
+    .booking-container {
+        border-radius: 0;
+        box-shadow: none;
+        min-height: 100vh;
+    }
+
+    .col-md-6 {
+        flex: 0 0 100%;
+        margin-bottom: 0.75rem;
+    }
+
+    .header {
+        padding: 1.5rem 1.25rem;
+    }
+
+    .p-4 {
+        padding: 1.25rem;
+    }
+}

@@ -1,0 +1,44 @@
+# Bağımlılıklar
+/vendor/
+/node_modules/
+
+# Hassas config — asla commit etme
+/config.php
+
+# Build çıktıları
+/assets/js/**/*.min.js
+/assets/css/**/*.min.css
+/assets/vendor/
+/build/
+
+# Storage (log, cache, session, upload dosyaları)
+/storage/backups/*
+!/storage/backups/.htaccess
+!/storage/backups/index.html
+/storage/cache/*
+!/storage/cache/.htaccess
+!/storage/cache/index.html
+/storage/logs/*
+!/storage/logs/.htaccess
+!/storage/logs/index.html
+/storage/sessions/*
+!/storage/sessions/.htaccess
+!/storage/sessions/index.html
+/storage/uploads/*
+!/storage/uploads/index.html
+
+# Docker veri klasörleri
+/docker/mysql/
+/docker/baikal/
+/docker/openldap/
+
+# IDE ve OS
+/.idea/
+/.vscode/
+.DS_Store
+Thumbs.db
+
+# Geçici dosyalar
+*.log
+*.zip
+/.tmp-package/
