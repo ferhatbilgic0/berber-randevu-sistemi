@@ -204,6 +204,10 @@
                             timeSlotsEl.innerHTML = '<p class="text-danger">' + data.error + '</p>';
                             return;
                         }
+                        if (data.closed) {
+                            timeSlotsEl.innerHTML = '<p class="text-muted">🚫 ' + data.message + '</p>';
+                            return;
+                        }
                         renderSlots(data.available_hours, data.occupancy_rates);
                     })
                     .catch(function () {
@@ -242,10 +246,26 @@
                     .then(function (r) { return r.json(); })
                     .then(function (data) {
                         if (data.success) {
-                            showMessage('✅ ' + data.message, 'success');
-                            nameInput.value  = '';
-                            phoneInput.value = '';
-                            loadSlots();
+                            // Onay ekranını göster
+                            const d = data.details;
+                            const html = `
+                                <div class="booking-confirm">
+                                    <div class="confirm-icon">✅</div>
+                                    <h2>Randevunuz Alındı!</h2>
+                                    <div class="confirm-details">
+                                        <div class="confirm-row"><span>📅 Tarih</span><strong>${d.date}</strong></div>
+                                        <div class="confirm-row"><span>🕐 Saat</span><strong>${d.time}</strong></div>
+                                        <div class="confirm-row"><span>✂️ Hizmet</span><strong>${d.service}</strong></div>
+                                        <div class="confirm-row"><span>👨 Berber</span><strong>${d.provider}</strong></div>
+                                        <div class="confirm-row"><span>⏱ Süre</span><strong>${d.duration} dakika</strong></div>
+                                    </div>
+                                    <button onclick="location.reload()" class="btn-book" style="margin-top:1.5rem">
+                                        Yeni Randevu Al
+                                    </button>
+                                </div>
+                            `;
+                            document.querySelector('.booking-container .p-4').innerHTML = html;
+                            window.scrollTo({ top: 0, behavior: 'smooth' });
                         } else {
                             showMessage('❌ ' + data.message, 'error');
                         }

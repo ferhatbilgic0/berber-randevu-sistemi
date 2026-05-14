@@ -16,6 +16,17 @@
  */
 class Barber extends EA_Controller
 {
+    // Gün adları → working_plan anahtarları
+    private array $day_map = [
+        0 => 'sunday',
+        1 => 'monday',
+        2 => 'tuesday',
+        3 => 'wednesday',
+        4 => 'thursday',
+        5 => 'friday',
+        6 => 'saturday',
+    ];
+
     /**
      * Barber constructor.
      */
@@ -40,7 +51,6 @@ class Barber extends EA_Controller
 
         $provider_id = (int) ($this->input->get('provider') ?: 0);
 
-        // URL'den provider belirtilmişse onu kullan, yoksa ilk aktif berberi al.
         if ($provider_id) {
             $provider = $this->providers_model->find($provider_id);
         } else {
@@ -53,7 +63,6 @@ class Barber extends EA_Controller
             return;
         }
 
-        // Berberin sunduğu hizmetlerin listesi.
         $service_ids = !empty($provider['services']) ? $provider['services'] : [];
 
         if (empty($service_ids)) {
@@ -89,8 +98,6 @@ class Barber extends EA_Controller
 
     /**
      * AJAX: Belirli bir tarih için müsait saatleri döndür.
-     *
-     * POST parametreleri: date, provider_id, service_id
      */
     public function get_available_hours(): void
     {
@@ -100,12 +107,12 @@ class Barber extends EA_Controller
             $service_id  = (int) $this->input->post('service_id');
 
             if (!$date || !$provider_id || !$service_id) {
-                json_response(['error' => 'Eksik parametreler: date, provider_id ve service_id zorunludur.']);
+                json_response(['error' => 'Eksik parametreler.']);
                 return;
             }
 
             if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $date)) {
-                json_response(['error' => 'Geçersiz tarih formatı. YYYY-MM-DD bekleniyor.']);
+                json_response(['error' => 'Geçersiz tarih formatı.']);
                 return;
             }
 
@@ -118,12 +125,28 @@ class Barber extends EA_Controller
 
             $duration = (int) $service['duration'];
 
-            $available_hours = $this->_get_available_hours($date, $provider_id, $duration);
-            $occupancy_rates = $this->_get_occupancy_rates($date, $provider_id, $duration);
+            // Berberin çalışma planını al
+            $working_plan = $this->_get_working_plan($provider_id, $date);
+
+            if ($working_plan === null) {
+                // Bu gün çalışmıyor
+                json_response([
+                    'available_hours' => [],
+                    'occupancy_rates' => [],
+                    'closed'          => true,
+                    'message'         => 'Berber bu gün çalışmıyor.',
+                ]);
+                return;
+            }
+
+            $available_hours = $this->_get_available_hours($date, $provider_id, $duration, $working_plan);
+            $occupancy_rates = $this->_get_occupancy_rates($date, $provider_id, $duration, $working_plan);
 
             json_response([
                 'available_hours' => $available_hours,
                 'occupancy_rates' => $occupancy_rates,
+                'work_start'      => $working_plan['start'],
+                'work_end'        => $working_plan['end'],
             ]);
         } catch (Throwable $e) {
             log_message('error', 'Barber::get_available_hours — ' . $e->getMessage());
@@ -133,18 +156,16 @@ class Barber extends EA_Controller
 
     /**
      * AJAX: Randevu kaydet.
-     *
-     * POST parametreleri: date, time, customer_name, customer_phone, provider_id, service_id
      */
     public function book_appointment(): void
     {
         try {
-            $date          = trim((string) $this->input->post('date'));
-            $time          = trim((string) $this->input->post('time'));
-            $customer_name = trim((string) $this->input->post('customer_name'));
+            $date           = trim((string) $this->input->post('date'));
+            $time           = trim((string) $this->input->post('time'));
+            $customer_name  = trim((string) $this->input->post('customer_name'));
             $customer_phone = trim((string) $this->input->post('customer_phone'));
-            $provider_id   = (int) $this->input->post('provider_id');
-            $service_id    = (int) $this->input->post('service_id');
+            $provider_id    = (int) $this->input->post('provider_id');
+            $service_id     = (int) $this->input->post('service_id');
 
             // --- Validasyon ---
 
@@ -192,6 +213,14 @@ class Barber extends EA_Controller
                 return;
             }
 
+            // --- Çalışma günü kontrolü ---
+
+            $working_plan = $this->_get_working_plan($provider_id, $date);
+            if ($working_plan === null) {
+                json_response(['success' => false, 'message' => 'Berber bu gün çalışmıyor.']);
+                return;
+            }
+
             // --- Çakışma kontrolü ---
 
             $start_datetime = $date . ' ' . $time . ':00';
@@ -215,7 +244,6 @@ class Barber extends EA_Controller
             $first_name = $name_parts[0];
             $last_name  = $name_parts[1] ?? '-';
 
-            // Telefon numarasına göre mevcut müşteriyi ara.
             $existing = $this->db
                 ->where('phone_number', $customer_phone)
                 ->get('ea_users')
@@ -224,7 +252,6 @@ class Barber extends EA_Controller
             if ($existing) {
                 $customer_id = (int) $existing['id'];
             } else {
-                // Müşteri rolü ID'sini al.
                 $customer_role = $this->db
                     ->get_where('ea_roles', ['slug' => DB_SLUG_CUSTOMER])
                     ->row_array();
@@ -235,11 +262,11 @@ class Barber extends EA_Controller
                 }
 
                 $this->db->insert('ea_users', [
-                    'first_name'   => $first_name,
-                    'last_name'    => $last_name,
-                    'phone_number' => $customer_phone,
-                    'email'        => null,
-                    'id_roles'     => (int) $customer_role['id'],
+                    'first_name'      => $first_name,
+                    'last_name'       => $last_name,
+                    'phone_number'    => $customer_phone,
+                    'email'           => null,
+                    'id_roles'        => (int) $customer_role['id'],
                     'create_datetime' => date('Y-m-d H:i:s'),
                     'update_datetime' => date('Y-m-d H:i:s'),
                 ]);
@@ -267,10 +294,18 @@ class Barber extends EA_Controller
 
             $appointment_id = $this->appointments_model->save($appointment);
 
+            // Onay için randevu detaylarını döndür
             json_response([
                 'success'        => true,
                 'appointment_id' => $appointment_id,
-                'message'        => 'Randevunuz başarıyla kaydedildi!',
+                'message'        => 'Randevunuz başarıyla alındı!',
+                'details'        => [
+                    'date'     => date('d.m.Y', strtotime($date)),
+                    'time'     => $time,
+                    'service'  => $service['name'],
+                    'provider' => $provider['first_name'] . ' ' . $provider['last_name'],
+                    'duration' => $service['duration'],
+                ],
             ]);
         } catch (Throwable $e) {
             log_message('error', 'Barber::book_appointment — ' . $e->getMessage());
@@ -283,33 +318,83 @@ class Barber extends EA_Controller
     // -------------------------------------------------------------------------
 
     /**
-     * Verilen tarih ve berber için müsait saat dilimlerini döndür.
+     * Berberin belirli bir gün için çalışma planını döndür.
+     * Çalışmıyorsa null döner.
      *
-     * @param string $date        YYYY-MM-DD
-     * @param int    $provider_id
-     * @param int    $duration    Dakika cinsinden hizmet süresi
-     *
-     * @return string[]  ['09:00', '10:00', ...]
+     * @return array|null ['start' => '09:00', 'end' => '18:00', 'breaks' => [...]]
      */
-    private function _get_available_hours(string $date, int $provider_id, int $duration): array
+    private function _get_working_plan(int $provider_id, string $date): ?array
     {
-        $available = [];
+        $settings = $this->db
+            ->get_where('ea_user_settings', ['id_users' => $provider_id])
+            ->row_array();
 
-        for ($hour = 9; $hour < 18; $hour++) {
-            $time_slot      = sprintf('%02d:00', $hour);
+        if (empty($settings['working_plan'])) {
+            // Ayar yoksa varsayılan 09:00-18:00
+            return ['start' => '09:00', 'end' => '18:00', 'breaks' => []];
+        }
+
+        $plan = json_decode($settings['working_plan'], true);
+
+        if (!is_array($plan)) {
+            return ['start' => '09:00', 'end' => '18:00', 'breaks' => []];
+        }
+
+        $day_of_week = (int) date('w', strtotime($date));
+        $day_name    = $this->day_map[$day_of_week];
+
+        $day_plan = $plan[$day_name] ?? null;
+
+        // null veya boş ise o gün kapalı
+        if (empty($day_plan) || empty($day_plan['start']) || empty($day_plan['end'])) {
+            return null;
+        }
+
+        return $day_plan;
+    }
+
+    /**
+     * Verilen tarih ve berber için müsait saat dilimlerini döndür.
+     */
+    private function _get_available_hours(string $date, int $provider_id, int $duration, array $working_plan): array
+    {
+        $available  = [];
+        $work_start = strtotime($date . ' ' . $working_plan['start']);
+        $work_end   = strtotime($date . ' ' . $working_plan['end']);
+        $breaks     = $working_plan['breaks'] ?? [];
+
+        $current = $work_start;
+
+        while ($current + ($duration * 60) <= $work_end) {
+            $time_slot      = date('H:i', $current);
             $start_datetime = $date . ' ' . $time_slot . ':00';
-            $end_datetime   = date('Y-m-d H:i:s', strtotime($start_datetime . " +{$duration} minutes"));
+            $end_datetime   = date('Y-m-d H:i:s', $current + ($duration * 60));
 
-            $conflicts = $this->db
-                ->where('id_users_provider', $provider_id)
-                ->where('is_unavailability', 0)
-                ->where('start_datetime <', $end_datetime)
-                ->where('end_datetime >', $start_datetime)
-                ->count_all_results('ea_appointments');
-
-            if ($conflicts === 0) {
-                $available[] = $time_slot;
+            // Mola kontrolü
+            $in_break = false;
+            foreach ($breaks as $break) {
+                $break_start = strtotime($date . ' ' . $break['start']);
+                $break_end   = strtotime($date . ' ' . $break['end']);
+                if ($current < $break_end && ($current + $duration * 60) > $break_start) {
+                    $in_break = true;
+                    break;
+                }
             }
+
+            if (!$in_break) {
+                $conflicts = $this->db
+                    ->where('id_users_provider', $provider_id)
+                    ->where('is_unavailability', 0)
+                    ->where('start_datetime <', $end_datetime)
+                    ->where('end_datetime >', $start_datetime)
+                    ->count_all_results('ea_appointments');
+
+                if ($conflicts === 0) {
+                    $available[] = $time_slot;
+                }
+            }
+
+            $current += 3600; // 1 saat ilerle
         }
 
         return $available;
@@ -317,21 +402,19 @@ class Barber extends EA_Controller
 
     /**
      * Verilen tarih ve berber için saatlik doluluk oranlarını döndür.
-     *
-     * @param string $date        YYYY-MM-DD
-     * @param int    $provider_id
-     * @param int    $duration    Dakika cinsinden hizmet süresi
-     *
-     * @return array<string, int>  ['09:00' => 0, '10:00' => 100, ...]
      */
-    private function _get_occupancy_rates(string $date, int $provider_id, int $duration): array
+    private function _get_occupancy_rates(string $date, int $provider_id, int $duration, array $working_plan): array
     {
-        $occupancy = [];
+        $occupancy  = [];
+        $work_start = strtotime($date . ' ' . $working_plan['start']);
+        $work_end   = strtotime($date . ' ' . $working_plan['end']);
 
-        for ($hour = 9; $hour < 18; $hour++) {
-            $time_slot      = sprintf('%02d:00', $hour);
+        $current = $work_start;
+
+        while ($current + ($duration * 60) <= $work_end) {
+            $time_slot      = date('H:i', $current);
             $start_datetime = $date . ' ' . $time_slot . ':00';
-            $end_datetime   = date('Y-m-d H:i:s', strtotime($start_datetime . " +{$duration} minutes"));
+            $end_datetime   = date('Y-m-d H:i:s', $current + ($duration * 60));
 
             $count = $this->db
                 ->where('id_users_provider', $provider_id)
@@ -341,6 +424,8 @@ class Barber extends EA_Controller
                 ->count_all_results('ea_appointments');
 
             $occupancy[$time_slot] = $count > 0 ? 100 : 0;
+
+            $current += 3600;
         }
 
         return $occupancy;
