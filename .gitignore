@@ -2,8 +2,8 @@
 /vendor/
 /node_modules/
 
-# Hassas config — asla commit etme
-/config.php
+# Hassas config — production'da environment variable kullan
+# /config.php
 
 # Build çıktıları
 /assets/js/**/*.min.js
