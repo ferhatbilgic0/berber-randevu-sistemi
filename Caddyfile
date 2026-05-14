@@ -1,0 +1,19 @@
+{
+	frankenphp
+	order php_server before file_server
+}
+
+:{$PORT} {
+	root * /app
+	encode gzip
+
+	php_server {
+		index index.php
+	}
+
+	@notStatic {
+		not file
+	}
+
+	rewrite @notStatic /index.php/{path}
+}
