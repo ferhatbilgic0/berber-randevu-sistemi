@@ -172,14 +172,24 @@ $route['api/v1/availabilities']['get'] = 'api/v1/availabilities_api_v1/get';
 |
 */
 
-// Berber randevu sistemi routes
-$route['berber'] = 'berber_directory/index';
-$route['barber'] = 'berber_directory/index';
-$route['barber/get_available_hours'] = 'barber/get_available_hours';
-$route['barber/book_appointment'] = 'barber/book_appointment';
+// ---- Salon sistemi (müşteri tarafı) ----
+$route['default_controller'] = 'salon_directory';          // Ana sayfa → salon listesi
+$route['salon/(:any)']       = 'salon_directory/show/$1';  // Salon detay → berber listesi
+$route['salon-ara']          = 'salon_directory/index';    // Arama
 
-// Genel berber araması (müşteri) — sonuçlar standart booking akışına bağlanır (?provider=)
-$route['berber-ara'] = 'berber_directory/index';
+// ---- Admin paneli salon yönetimi ----
+$route['salons']                        = 'salons/index';
+$route['salons/save']                   = 'salons/save';
+$route['salons/destroy/(:num)']         = 'salons/destroy/$1';
+$route['salons/assign_provider']        = 'salons/assign_provider';
+$route['salons/unassign_provider']      = 'salons/unassign_provider';
+$route['salons/get_providers']          = 'salons/get_providers';
+
+// ---- Berber randevu (mevcut) ----
+$route['berber']                        = 'salon_directory/index';
+$route['barber/get_available_hours']    = 'barber/get_available_hours';
+$route['barber/book_appointment']       = 'barber/book_appointment';
+$route['berber-ara']                    = 'salon_directory/index';
 
 /* End of file routes.php */
 /* Location: ./application/config/routes.php */

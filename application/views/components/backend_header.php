@@ -85,6 +85,16 @@
 
             <?php slot('before_user_nav_item'); ?>
 
+            <?php $hidden = can('view', PRIV_SYSTEM_SETTINGS) ? '' : 'd-none'; ?>
+            <?php $active = $active_menu == 'salons' ? 'active' : ''; ?>
+            <li class="nav-item <?= $active . ' ' . $hidden ?>">
+                <a href="<?= site_url('salons') ?>" class="nav-link"
+                   data-tippy-content="Salon yönetimi">
+                    <i class="fas fa-store me-2"></i>
+                    Salonlar
+                </a>
+            </li>
+
             <?php $hidden = can('view', PRIV_SYSTEM_SETTINGS) || can('view', PRIV_USER_SETTINGS) ? '' : 'd-none'; ?>
             <?php $active = $active_menu == PRIV_SYSTEM_SETTINGS ? 'active' : ''; ?>
             <li class="nav-item dropdown <?= $active . $hidden ?>">

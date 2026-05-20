@@ -232,7 +232,6 @@ class Migration_Specific_calendar_sync extends EA_Migration
             ],
         ]);
         $this->dbforge->add_key('id', true);
-        $this->dbforge->add_key('id_service_categories');
         $this->dbforge->create_table('service_categories', true, ['engine' => 'InnoDB']);
 
         $this->dbforge->add_field([
