@@ -2,6 +2,7 @@
 set -e
 
 echo "[railway-start] PHP versiyonu: $(php -v | head -1)"
+echo "[railway-start] mysqli kontrol: $(php -m | grep -i mysqli || echo 'YOK')"
 
 # config.php yoksa Railway environment variable'larından üret
 if [ ! -f /app/config.php ]; then
@@ -29,10 +30,7 @@ CONFIGEOF
   echo "[railway-start] config.php olusturuldu."
 fi
 
-# storage klasörlerine yazma izni ver
 chmod -R 777 /app/storage 2>/dev/null || true
 
-echo "[railway-start] PHP built-in server baslatiliyor: 0.0.0.0:${PORT:-8080}"
-
-# php.ini ile extension'ları zorla yükle
-exec php -c /app/php.ini -S "0.0.0.0:${PORT:-8080}" -t /app /app/index.php
+echo "[railway-start] Baslatiliyor: 0.0.0.0:${PORT:-8080}"
+exec php -S "0.0.0.0:${PORT:-8080}" -t /app /app/index.php
