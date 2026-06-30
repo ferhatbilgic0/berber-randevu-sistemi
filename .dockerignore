@@ -1,0 +1,9 @@
+.git
+.gitignore
+storage/logs/*
+storage/cache/*
+storage/sessions/*
+storage/backups/*
+config.php
+.DS_Store
+*.md
