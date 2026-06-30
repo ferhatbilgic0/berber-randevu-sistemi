@@ -49,9 +49,6 @@
 
 $configPath = __DIR__ . '/config.php';
 
-require_once __DIR__ . '/bootstrap_railway_config.php';
-bootstrap_railway_config($configPath);
-
 if (!file_exists($configPath)) {
     die(
         'The root "config.php" file is missing, please copy "config-sample.php" to "config.php" and update it with your server data.'
