@@ -1,40 +1,41 @@
 #!/bin/sh
 set -e
 
-echo "[railway-start] PHP versiyonu: $(php -v | head -1)"
+echo "=== PHP Bilgisi ==="
+php -v | head -1
+echo "=== Yuklu extensionlar ==="
+php -m
+echo "=== Extension dizini ==="
+php -r "echo ini_get('extension_dir') . PHP_EOL;"
+echo "=== .so dosyalari ==="
+ls "$(php -r "echo ini_get('extension_dir');")" 2>/dev/null || echo "dizin bos"
 
-# PHP extension dizinini bul
+# mysqli yoksa manuel bul ve yukle
 EXT_DIR=$(php -r "echo ini_get('extension_dir');")
-echo "[railway-start] Extension dizini: $EXT_DIR"
+PHP_INI="/app/php-custom.ini"
 
-# Mevcut .so dosyalarini listele
-echo "[railway-start] Mevcut extensionlar:"
-ls "$EXT_DIR"/*.so 2>/dev/null | xargs -I{} basename {} .so || echo "hic .so yok"
+echo "" > "$PHP_INI"
 
-# php.ini olustur - mevcut extension_dir ile
-PHP_INI_PATH="/app/php-custom.ini"
+# Nix store'da mysqli ara
+MYSQLI_SO=$(find /nix -name "mysqli.so" 2>/dev/null | head -1)
+PDO_MYSQL_SO=$(find /nix -name "pdo_mysql.so" 2>/dev/null | head -1)
 
-cat > "$PHP_INI_PATH" << INIEOF
-extension_dir = $EXT_DIR
-INIEOF
+echo "=== mysqli.so konumu: $MYSQLI_SO ==="
+echo "=== pdo_mysql.so konumu: $PDO_MYSQL_SO ==="
 
-# Her extension icin varsa ekle
-for ext in mysqli pdo_mysql mbstring xml curl zip gd intl fileinfo simplexml; do
-    if [ -f "$EXT_DIR/${ext}.so" ]; then
-        echo "extension=${ext}.so" >> "$PHP_INI_PATH"
-        echo "[railway-start] Eklendi: ${ext}"
-    elif [ -f "$EXT_DIR/php_${ext}.so" ]; then
-        echo "extension=php_${ext}.so" >> "$PHP_INI_PATH"
-        echo "[railway-start] Eklendi: php_${ext}"
-    else
-        echo "[railway-start] BULUNAMADI: ${ext}"
-    fi
-done
+if [ -n "$MYSQLI_SO" ]; then
+    echo "extension=$MYSQLI_SO" >> "$PHP_INI"
+    echo "mysqli YUKLENDI: $MYSQLI_SO"
+fi
 
-# config.php yoksa Railway environment variable'larından üret
+if [ -n "$PDO_MYSQL_SO" ]; then
+    echo "extension=$PDO_MYSQL_SO" >> "$PHP_INI"
+    echo "pdo_mysql YUKLENDI: $PDO_MYSQL_SO"
+fi
+
+# config.php yoksa üret
 if [ ! -f /app/config.php ]; then
   BASE="${BASE_URL:-https://${RAILWAY_PUBLIC_DOMAIN}}"
-
   cat > /app/config.php << CONFIGEOF
 <?php
 class Config
@@ -42,24 +43,22 @@ class Config
     const BASE_URL = '${BASE}';
     const LANGUAGE = 'turkish';
     const DEBUG_MODE = false;
-
     const DB_HOST     = '${MYSQLHOST:-mysql.railway.internal}';
     const DB_NAME     = '${MYSQLDATABASE:-railway}';
     const DB_USERNAME = '${MYSQLUSER:-root}';
     const DB_PASSWORD = '${MYSQLPASSWORD}';
-
     const GOOGLE_SYNC_FEATURE  = false;
     const GOOGLE_CLIENT_ID     = '';
     const GOOGLE_CLIENT_SECRET = '';
 }
 CONFIGEOF
-
-  echo "[railway-start] config.php olusturuldu."
+  echo "config.php olusturuldu."
 fi
 
 chmod -R 777 /app/storage 2>/dev/null || true
 
-echo "[railway-start] mysqli kontrol: $(php -c $PHP_INI_PATH -m | grep -i mysqli || echo 'YOK')"
-echo "[railway-start] Baslatiliyor: 0.0.0.0:${PORT:-8080}"
+echo "=== mysqli kontrol son durum ==="
+php -c "$PHP_INI" -m | grep -i mysql || echo "HALA YOK"
 
-exec php -c "$PHP_INI_PATH" -S "0.0.0.0:${PORT:-8080}" -t /app /app/index.php
+echo "=== Sunucu baslatiliyor ==="
+exec php -c "$PHP_INI" -S "0.0.0.0:${PORT:-8080}" -t /app /app/index.php
