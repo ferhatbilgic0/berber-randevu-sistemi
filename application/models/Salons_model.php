@@ -92,7 +92,7 @@ class Salons_model extends EA_Model
         $providers = $this->db
             ->select('u.id, u.first_name, u.last_name, u.phone_number, u.email, u.notes, u.is_private')
             ->from('ea_users u')
-            ->join('ea_services_providers sp', 'sp.id_users = u.id', 'inner')
+            ->join('ea_services_providers sp', 'sp.id_users = u.id', 'left')
             ->where('u.id_salon', $salon_id)
             ->where('u.id_roles', (int) $role['id'])
             ->where('u.is_private', 0)

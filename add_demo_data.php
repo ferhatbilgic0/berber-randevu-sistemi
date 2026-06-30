@@ -9,6 +9,14 @@
 
 // ---- Yapılandırma ----
 define('BASEPATH', true); // CI güvenlik kontrolünü atla
+require_once __DIR__ . '/config.php';
+
+if (!Config::DEBUG_MODE) {
+    http_response_code(403);
+    header('Content-Type: text/plain; charset=utf-8');
+    exit('Erişim reddedildi. Demo veri yükleyici yalnızca geliştirme modunda (DEBUG_MODE = true) çalışır.');
+}
+
 require_once __DIR__ . '/application/config/app.php';
 
 try {

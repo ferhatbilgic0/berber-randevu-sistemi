@@ -86,7 +86,7 @@
             </button>
 
             <p class="back-link">
-                <a href="<?= site_url('berber') ?>">← Berber listesine dön</a>
+                <a href="<?= html_escape($back_url) ?>"><?= html_escape($back_label) ?></a>
             </p>
 
         </div>
@@ -99,6 +99,9 @@
             const PROVIDER_ID = <?= (int) $provider['id'] ?>;
             const BOOK_URL    = '<?= site_url('barber/book_appointment') ?>';
             const HOURS_URL   = '<?= site_url('barber/get_available_hours') ?>';
+            const CSRF_TOKEN  = '<?= html_escape(vars('csrf_token')) ?>';
+
+            const FETCH_OPTS  = { credentials: 'same-origin' };
 
             let selectedTime = null;
 
@@ -192,12 +195,13 @@
                 checkFormValid();
 
                 const body = new URLSearchParams({
+                    csrf_token:  CSRF_TOKEN,
                     date:        date,
                     provider_id: PROVIDER_ID,
                     service_id:  serviceId,
                 });
 
-                fetch(HOURS_URL, { method: 'POST', body: body })
+                fetch(HOURS_URL, { method: 'POST', body: body, ...FETCH_OPTS })
                     .then(function (r) { return r.json(); })
                     .then(function (data) {
                         if (data.error) {
@@ -234,6 +238,7 @@
                 bookBtn.textContent = '⏳ Kaydediliyor…';
 
                 const body = new URLSearchParams({
+                    csrf_token:     CSRF_TOKEN,
                     date:           dateInput.value,
                     time:           selectedTime,
                     customer_name:  name,
@@ -242,7 +247,7 @@
                     service_id:     getSelectedServiceId(),
                 });
 
-                fetch(BOOK_URL, { method: 'POST', body: body })
+                fetch(BOOK_URL, { method: 'POST', body: body, ...FETCH_OPTS })
                     .then(function (r) { return r.json(); })
                     .then(function (data) {
                         if (data.success) {

@@ -139,6 +139,10 @@ class Salons extends EA_Controller
     public function get_providers(): void
     {
         try {
+            if (cannot('view', PRIV_SYSTEM_SETTINGS)) {
+                throw new RuntimeException('Bu işlem için yetkiniz yok.');
+            }
+
             $providers = $this->db
                 ->select('u.id, u.first_name, u.last_name, u.email, u.id_salon, s.name as salon_name')
                 ->from('ea_users u')

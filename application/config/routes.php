@@ -51,8 +51,6 @@
 
 require_once __DIR__ . '/../helpers/routes_helper.php';
 
-$route['default_controller'] = 'berber_directory';
-
 $route['404_override'] = '';
 
 $route['translate_uri_dashes'] = FALSE;

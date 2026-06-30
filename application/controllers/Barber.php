@@ -37,6 +37,7 @@ class Barber extends EA_Controller
         $this->load->model('providers_model');
         $this->load->model('customers_model');
         $this->load->model('appointments_model');
+        $this->load->model('salons_model');
     }
 
     /**
@@ -84,6 +85,18 @@ class Barber extends EA_Controller
 
         $today = date('Y-m-d');
 
+        $back_url   = site_url();
+        $back_label = '← Salon listesine dön';
+
+        if (!empty($provider['id_salon'])) {
+            $salon = $this->salons_model->find((int) $provider['id_salon']);
+
+            if ($salon) {
+                $back_url   = site_url('salon/' . $salon['slug']);
+                $back_label = '← ' . $salon['name'] . ' salonuna dön';
+            }
+        }
+
         html_vars([
             'page_title' => setting('company_name') . ' — Randevu Al',
         ]);
@@ -93,6 +106,8 @@ class Barber extends EA_Controller
             'services'     => $services,
             'today'        => $today,
             'company_name' => setting('company_name'),
+            'back_url'     => $back_url,
+            'back_label'   => $back_label,
         ]);
     }
 
@@ -194,6 +209,15 @@ class Barber extends EA_Controller
                 return;
             }
 
+            $normalized_phone = normalize_phone($customer_phone);
+
+            if (strlen($normalized_phone) !== 10) {
+                json_response(['success' => false, 'message' => 'Geçersiz telefon numarası.']);
+                return;
+            }
+
+            $stored_phone = format_phone_tr($normalized_phone);
+
             if (!$provider_id || !$service_id) {
                 json_response(['success' => false, 'message' => 'Berber veya hizmet seçilmedi.']);
                 return;
@@ -221,10 +245,27 @@ class Barber extends EA_Controller
                 return;
             }
 
-            // --- Çakışma kontrolü ---
+            // --- Transaction: çakışma kontrolü + müşteri + randevu atomik ---
 
             $start_datetime = $date . ' ' . $time . ':00';
             $end_datetime   = date('Y-m-d H:i:s', strtotime($start_datetime . ' +' . (int) $service['duration'] . ' minutes'));
+
+            $name_parts = explode(' ', $customer_name, 2);
+            $first_name = $name_parts[0];
+            $last_name  = $name_parts[1] ?? '-';
+
+            $this->db->trans_begin();
+
+            $lock = $this->db->query(
+                'SELECT id FROM ea_users WHERE id = ? FOR UPDATE',
+                [$provider_id]
+            )->row_array();
+
+            if (!$lock) {
+                $this->db->trans_rollback();
+                json_response(['success' => false, 'message' => 'Seçilen berber bulunamadı.']);
+                return;
+            }
 
             $conflict_count = $this->db
                 ->where('id_users_provider', $provider_id)
@@ -234,29 +275,29 @@ class Barber extends EA_Controller
                 ->count_all_results('ea_appointments');
 
             if ($conflict_count > 0) {
+                $this->db->trans_rollback();
                 json_response(['success' => false, 'message' => 'Seçilen saat dolu. Lütfen başka bir saat seçin.']);
                 return;
             }
 
-            // --- Müşteri kaydet veya bul ---
-
-            $name_parts = explode(' ', $customer_name, 2);
-            $first_name = $name_parts[0];
-            $last_name  = $name_parts[1] ?? '-';
-
-            $existing = $this->db
-                ->where('phone_number', $customer_phone)
-                ->get('ea_users')
-                ->row_array();
+            $existing = $this->_find_customer_by_phone($normalized_phone);
 
             if ($existing) {
                 $customer_id = (int) $existing['id'];
+
+                $this->db->update('ea_users', [
+                    'first_name'      => $first_name,
+                    'last_name'       => $last_name,
+                    'phone_number'    => $stored_phone,
+                    'update_datetime' => date('Y-m-d H:i:s'),
+                ], ['id' => $customer_id]);
             } else {
                 $customer_role = $this->db
                     ->get_where('ea_roles', ['slug' => DB_SLUG_CUSTOMER])
                     ->row_array();
 
                 if (empty($customer_role)) {
+                    $this->db->trans_rollback();
                     json_response(['success' => false, 'message' => 'Sistem hatası: Müşteri rolü bulunamadı.']);
                     return;
                 }
@@ -264,7 +305,7 @@ class Barber extends EA_Controller
                 $this->db->insert('ea_users', [
                     'first_name'      => $first_name,
                     'last_name'       => $last_name,
-                    'phone_number'    => $customer_phone,
+                    'phone_number'    => $stored_phone,
                     'email'           => null,
                     'id_roles'        => (int) $customer_role['id'],
                     'create_datetime' => date('Y-m-d H:i:s'),
@@ -274,12 +315,11 @@ class Barber extends EA_Controller
                 $customer_id = (int) $this->db->insert_id();
 
                 if (!$customer_id) {
+                    $this->db->trans_rollback();
                     json_response(['success' => false, 'message' => 'Müşteri kaydedilemedi.']);
                     return;
                 }
             }
-
-            // --- Randevu kaydet ---
 
             $appointment = [
                 'start_datetime'    => $start_datetime,
@@ -293,6 +333,14 @@ class Barber extends EA_Controller
             ];
 
             $appointment_id = $this->appointments_model->save($appointment);
+
+            if ($this->db->trans_status() === false) {
+                $this->db->trans_rollback();
+                json_response(['success' => false, 'message' => 'Randevu kaydedilemedi. Lütfen tekrar deneyin.']);
+                return;
+            }
+
+            $this->db->trans_commit();
 
             // Onay için randevu detaylarını döndür
             json_response([
@@ -308,6 +356,7 @@ class Barber extends EA_Controller
                 ],
             ]);
         } catch (Throwable $e) {
+            $this->db->trans_rollback();
             log_message('error', 'Barber::book_appointment — ' . $e->getMessage());
             json_response(['success' => false, 'message' => 'Bir sistem hatası oluştu. Lütfen daha sonra tekrar deneyin.']);
         }
@@ -316,6 +365,34 @@ class Barber extends EA_Controller
     // -------------------------------------------------------------------------
     // Private helpers
     // -------------------------------------------------------------------------
+
+    /**
+     * Normalize edilmiş telefon ile müşteri kaydı bul.
+     */
+    private function _find_customer_by_phone(string $normalized_phone): ?array
+    {
+        $role = $this->db->get_where('ea_roles', ['slug' => DB_SLUG_CUSTOMER])->row_array();
+
+        if (empty($role)) {
+            return null;
+        }
+
+        $customers = $this->db
+            ->select('id, first_name, last_name, phone_number')
+            ->where('id_roles', (int) $role['id'])
+            ->where('phone_number IS NOT NULL', null, false)
+            ->where('phone_number !=', '')
+            ->get('ea_users')
+            ->result_array();
+
+        foreach ($customers as $customer) {
+            if (normalize_phone($customer['phone_number']) === $normalized_phone) {
+                return $customer;
+            }
+        }
+
+        return null;
+    }
 
     /**
      * Berberin belirli bir gün için çalışma planını döndür.

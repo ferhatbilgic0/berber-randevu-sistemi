@@ -3,7 +3,7 @@
 /node_modules/
 
 # Hassas config — production'da environment variable kullan
-# /config.php
+/config.php
 
 # Build çıktıları
 # /assets/js/**/*.min.js  ← kaldırıldı, min dosyaları gerekli

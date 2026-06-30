@@ -15,34 +15,24 @@ class Config
     // ------------------------------------------------------------------------
 
     // Sitenin tam adresi — sonda / olmadan
-    // Örnekler:
-    //   InfinityFree:  'http://berbersalon.infinityfreeapp.com'
-    //   Gerçek domain: 'https://berbersalon.com'
-    //   Local test:    'http://localhost'
-    const BASE_URL = 'http://localhost';
+    // Railway: Web servisi → Settings → Networking → Public URL
+    // Örnek: 'https://berber-randevu-2-production.up.railway.app'
+    // Local:  'http://localhost:8000'
+    const BASE_URL = 'https://SENIN-PUBLIC-URL.up.railway.app';
 
     const LANGUAGE   = 'turkish';
-    const DEBUG_MODE = false; // Canlıda her zaman false
+    const DEBUG_MODE = true; // İlk kurulumda true, canlıda false
 
     // ------------------------------------------------------------------------
     // VERİTABANI AYARLARI
     // ------------------------------------------------------------------------
 
-    // InfinityFree örneği:
-    //   DB_HOST:     sql123.infinityfree.com   (panelden kontrol et)
-    //   DB_NAME:     if0_12345678_berber
-    //   DB_USERNAME: if0_12345678
-    //   DB_PASSWORD: belirlediğin şifre
-    //
-    // Local Docker:
-    //   DB_HOST: mysql
-    //
-    // Standart hosting (cPanel):
-    //   DB_HOST: localhost
-    const DB_HOST     = 'mysql';
-    const DB_NAME     = 'easyappointments';
-    const DB_USERNAME = 'user';
-    const DB_PASSWORD = 'password';
+    // Railway MySQL servisi → Variables sekmesinden kopyala
+    // DB_HOST: mysql.railway.internal  (Public URL DEĞİL!)
+    const DB_HOST     = 'mysql.railway.internal';
+    const DB_NAME     = 'railway';
+    const DB_USERNAME = 'root';
+    const DB_PASSWORD = 'MYSQL_SIFREN_BURAYA';
 
     // ------------------------------------------------------------------------
     // GOOGLE CALENDAR (Kullanmıyorsan false bırak)
