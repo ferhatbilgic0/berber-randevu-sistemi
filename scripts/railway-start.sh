@@ -1,28 +1,35 @@
 #!/bin/sh
 set -e
 
-# Railway'de config.php Git'te yoksa environment variable'lardan üret.
-if [ ! -f config.php ]; then
+# config.php yoksa Railway environment variable'larından üret
+if [ ! -f /app/config.php ]; then
   BASE="${BASE_URL:-https://${RAILWAY_PUBLIC_DOMAIN}}"
 
-  cat > config.php << EOF
+  cat > /app/config.php << CONFIGEOF
 <?php
 class Config
 {
     const BASE_URL = '${BASE}';
     const LANGUAGE = 'turkish';
-    const DEBUG_MODE = ${DEBUG_MODE:-true};
+    const DEBUG_MODE = false;
 
-    const DB_HOST = '${MYSQLHOST:-mysql.railway.internal}';
-    const DB_NAME = '${MYSQLDATABASE:-railway}';
+    const DB_HOST     = '${MYSQLHOST:-mysql.railway.internal}';
+    const DB_NAME     = '${MYSQLDATABASE:-railway}';
     const DB_USERNAME = '${MYSQLUSER:-root}';
     const DB_PASSWORD = '${MYSQLPASSWORD}';
 
-    const GOOGLE_SYNC_FEATURE = false;
-    const GOOGLE_CLIENT_ID = '';
+    const GOOGLE_SYNC_FEATURE  = false;
+    const GOOGLE_CLIENT_ID     = '';
     const GOOGLE_CLIENT_SECRET = '';
 }
-EOF
+CONFIGEOF
+
+  echo "[railway-start] config.php oluşturuldu."
 fi
 
-exec php -S "0.0.0.0:${PORT:-8080}" index.php
+# storage klasörlerine yazma izni ver
+chmod -R 777 /app/storage 2>/dev/null || true
+
+echo "[railway-start] PHP built-in server başlatılıyor: 0.0.0.0:${PORT:-8080}"
+
+exec php -S "0.0.0.0:${PORT:-8080}" -t /app /app/index.php
