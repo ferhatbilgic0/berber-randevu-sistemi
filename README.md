@@ -1,111 +1,130 @@
 <h1 align="center">
-    <br>
-    <a href="https://easyappointments.org">
-        <img src="https://raw.githubusercontent.com/alextselegidis/easyappointments/develop/logo.png" alt="Easy!Appointments" width="150">
-    </a>
-    <br>
-    Easy!Appointments
-    <br>
+  ✂️ Berber Randevu Sistemi
 </h1>
 
-<br>
-
-<h4 align="center">
-    A powerful Open Source Appointment Scheduler that can be installed on your server. 
-</h4>
-
 <p align="center">
-  <img alt="GitHub" src="https://img.shields.io/github/license/alextselegidis/easyappointments?style=for-the-badge">
-  <img alt="GitHub release (latest by date)" src="https://img.shields.io/github/v/release/alextselegidis/easyappointments?style=for-the-badge">
-  <img alt="GitHub All Releases" src="https://img.shields.io/github/downloads/alextselegidis/easyappointments/total?style=for-the-badge">
-  <a href="https://discord.com/invite/UeeSkaw">
-    <img alt="Chat On Discord" src="https://img.shields.io/badge/chat-on%20discord-7289da?style=for-the-badge&logo=discord&logoColor=white">
-  </a>
+  Berberlere özel, online randevu yönetim sistemi.
 </p>
 
 <p align="center">
-  <a href="#about">About</a> •
-  <a href="#features">Features</a> •
-  <a href="#setup">Setup</a> •
-  <a href="#installation">Installation</a> •
-  <a href="#license">License</a>
+  <img alt="PHP" src="https://img.shields.io/badge/PHP-8.2+-777BB4?style=for-the-badge&logo=php&logoColor=white">
+  <img alt="MySQL" src="https://img.shields.io/badge/MySQL-8.0+-4479A1?style=for-the-badge&logo=mysql&logoColor=white">
+  <img alt="License" src="https://img.shields.io/badge/Lisans-GPL%20v3-green?style=for-the-badge">
 </p>
-
-![screenshot](screenshot.png)
-
-## About
-
-**Easy!Appointments** is a highly customizable web application that allows customers to book appointments with you 
-via a sophisticated web interface. Moreover, it provides the ability to sync your data with Google Calendar so you can 
-use them with other services. It is an open source project that you can download and install **even for commercial use**. 
-Easy!Appointments will run smoothly with your existing website as it can be installed in a single folder of the 
-server and of course share an existing database.
-
-## Features
-
-The application is designed to be flexible enough so that it can handle any enterprise work flow. 
-
-* Customers and appointments management.
-* Services and providers organization.
-* Working plan and booking rules.
-* Google Calendar synchronization.
-* Email notifications system.
-* Self hosted installation.
-* Translated user interface.
-* User community support. 
-
-## Setup
-
-To clone and run this application, you'll need [Git](https://git-scm.com), [Node.js](https://nodejs.org/en/download/) (which comes with [npm](http://npmjs.com)) and [Composer](https://getcomposer.org) installed on your computer. From your command line:
-
-```bash
-# Clone this repository
-$ git clone https://github.com/alextselegidis/easyappointments.git
-
-# Go into the repository
-$ cd easyappointments
-
-# Install dependencies
-$ npm install && composer install
-
-# Start the file watcher
-$ npm start
-```
-
-Note: If you're using Linux Bash for Windows, [see this guide](https://www.howtogeek.com/261575/how-to-run-graphical-linux-desktop-applications-from-windows-10s-bash-shell/) or use `node` from the command prompt.
-
-You can build the files by running `npm run build`. This command will bundle everything to a `build` directory.
-
-## Installation
-
-You will need to perform the following steps to install the application on your server:
-
-* Make sure that your server has Apache/Nginx, PHP (8.2+) and MySQL installed.
-* Create a new database (or use an existing one).
-* Copy the "easyappointments" source folder on your server.
-* Make sure that the "storage" directory is writable.
-* Rename the "config-sample.php" file to "config.php" and update its contents based on your environment.
-* Open the browser on the Easy!Appointments URL and follow the installation guide.
-
-That's it! You can now use Easy!Appointments at your will.
-
-You will find the latest release at [easyappointments.org](https://easyappointments.org).
-If you have problems installing or configuring the application visit the
-[official support group](https://groups.google.com/forum/#!forum/easy-appointments).
-You can also report problems on the [issues page](https://github.com/alextselegidis/easyappointments/issues)
-and help the development progress.
-
-## License 
-
-Code Licensed Under [GPL v3.0](https://www.gnu.org/licenses/gpl-3.0.en.html) | Content Under [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/)
 
 ---
 
-Website [alextselegidis.com](https://alextselegidis.com) &nbsp;&middot;&nbsp;
-GitHub [alextselegidis](https://github.com/alextselegidis) &nbsp;&middot;&nbsp;
-Twitter [@alextselegidis](https://twitter.com/AlexTselegidis)
+## 📌 Proje Hakkında
 
-###### More Projects On Github
-###### ⇾ [Plainpad &middot; Self Hosted Note Taking App](https://github.com/alextselegidis/plainpad)
-###### ⇾ [Questionful &middot; Web Questionnaires Made Easy](https://github.com/alextselegidis/questionful)
-###### ⇾ [Integravy &middot; Service Orchestration At Your Fingertips](https://github.com/alextselegidis/integravy)
+Bu proje, berber salonları için geliştirilmiş açık kaynaklı bir online randevu yönetim sistemidir. Müşteriler web üzerinden kolayca randevu alabilir; salon sahibi ise tüm randevuları, hizmetleri ve çalışanları tek bir panelden yönetebilir.
+
+[Easy!Appointments](https://easyappointments.org) altyapısı üzerine inşa edilmiş ve berberhane ihtiyaçlarına göre özelleştirilmiştir.
+
+---
+
+## 🖼️ Ekran Görüntüleri
+
+| Takvim | Müşteriler | Kullanıcı Yönetimi |
+|--------|------------|-------------------|
+| ![Takvim](screenshots/takvim.png) | ![Müşteriler](screenshots/musteriler.png) | ![Kullanıcılar](screenshots/kullanicilar.png) |
+
+---
+
+## ✨ Özellikler
+
+- 📅 Online randevu alma (müşteri tarafı)
+- 🗓️ Haftalık / günlük / aylık takvim görünümü
+- 💈 Çoklu berber (personel) ve hizmet yönetimi
+- 🏪 Salon yönetimi
+- 👥 Müşteri kayıt ve geçmiş takibi
+- 📧 Otomatik e-posta bildirimleri
+- 🌐 Türkçe arayüz desteği
+- 🔒 Rol tabanlı yetkilendirme (admin, sekreter, berber)
+- 📱 Mobil uyumlu tasarım
+
+---
+
+## 🚀 Kurulum (Local)
+
+### Gereksinimler
+
+- PHP 8.2+
+- MySQL 8.0+
+- Composer
+
+### Adımlar
+
+```bash
+# Repoyu klonla
+git clone https://github.com/ferhatbilgic0/berber-randevu-sistemi.git
+cd berber-randevu-sistemi
+
+# Bağımlılıkları kur
+composer install
+
+# Config dosyasını oluştur
+cp config-sample.php config.php
+```
+
+`config.php` dosyasını aç ve kendi bilgilerinle doldur:
+
+```php
+const BASE_URL   = 'http://localhost:8000';
+const DB_HOST    = '127.0.0.1';
+const DB_NAME    = 'easyappointments';
+const DB_USERNAME = 'root';
+const DB_PASSWORD = '';
+```
+
+MySQL'de veritabanını oluştur:
+
+```sql
+CREATE DATABASE easyappointments CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+```
+
+Sunucuyu başlat:
+
+```bash
+php -S localhost:8000
+```
+
+Tarayıcıda `http://localhost:8000` adresini aç ve kurulum sihirbazını takip et.
+
+---
+
+## 🛠️ Teknolojiler
+
+| Katman | Teknoloji |
+|--------|-----------|
+| Backend | PHP 8.2, CodeIgniter 3 |
+| Veritabanı | MySQL 8 |
+| Frontend | HTML5, CSS3, JavaScript, Bootstrap |
+| Takvim | FullCalendar |
+| Bağımlılık | Composer |
+
+---
+
+## 📁 Klasör Yapısı
+
+```
+├── application/         # CodeIgniter uygulama kodu
+│   ├── controllers/     # Sayfa kontrolcüleri
+│   ├── models/          # Veritabanı modelleri
+│   └── views/           # Arayüz şablonları
+├── assets/              # CSS, JS, görseller
+├── storage/             # Log, cache, session dosyaları
+├── config-sample.php    # Örnek konfigürasyon
+└── index.php            # Giriş noktası
+```
+
+---
+
+## 📄 Lisans
+
+GPL v3.0 — Detaylar için [LICENSE](LICENSE) dosyasına bakınız.
+
+---
+
+<p align="center">
+  <a href="https://github.com/ferhatbilgic0">@ferhatbilgic0</a> tarafından geliştirilmiştir.
+</p>
