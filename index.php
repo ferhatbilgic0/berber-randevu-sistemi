@@ -1,5 +1,34 @@
 <?php
 error_reporting(0);
+
+// Railway: config.php yoksa environment variable'lardan otomatik oluştur
+if (!file_exists(__DIR__ . '/config.php') && getenv('DB_HOST') !== false) {
+    $baseUrl    = rtrim(getenv('BASE_URL') ?: 'http://localhost:8080', '/');
+    $dbHost     = getenv('DB_HOST');
+    $dbName     = getenv('DB_NAME') ?: 'railway';
+    $dbUser     = getenv('DB_USERNAME') ?: 'root';
+    $dbPass     = getenv('DB_PASSWORD') ?: '';
+    $language   = getenv('LANGUAGE') ?: 'turkish';
+
+    file_put_contents(__DIR__ . '/config.php', "<?php
+class Config
+{
+    const BASE_URL   = '{$baseUrl}';
+    const LANGUAGE   = '{$language}';
+    const DEBUG_MODE = false;
+
+    const DB_HOST     = '{$dbHost}';
+    const DB_NAME     = '{$dbName}';
+    const DB_USERNAME = '{$dbUser}';
+    const DB_PASSWORD = '{$dbPass}';
+
+    const GOOGLE_SYNC_FEATURE  = false;
+    const GOOGLE_CLIENT_ID     = '';
+    const GOOGLE_CLIENT_SECRET = '';
+}
+");
+}
+
 /**
  * CodeIgniter
  *
