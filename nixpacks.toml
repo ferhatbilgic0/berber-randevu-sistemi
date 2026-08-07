@@ -15,7 +15,7 @@ nixPkgs = [
   "php82Extensions.fileinfo",
   "php82Extensions.tokenizer",
   "php82Extensions.openssl",
-  "composer"
+  "php82Packages.composer"
 ]
 
 [phases.install]
