@@ -1,8 +1,8 @@
 <?php
 error_reporting(0);
 
-// Railway: config.php yoksa environment variable'lardan otomatik oluştur
-if (!file_exists(__DIR__ . '/config.php') && getenv('DB_HOST') !== false) {
+// Railway: environment variable'lardan config.php oluştur (her zaman güncelle)
+if (getenv('DB_HOST') !== false) {
     $baseUrl    = rtrim(getenv('BASE_URL') ?: 'http://localhost:8080', '/');
     $dbHost     = getenv('DB_HOST');
     $dbName     = getenv('DB_NAME') ?: 'railway';
