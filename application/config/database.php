@@ -49,7 +49,8 @@
 $active_group = 'default';
 $query_builder = TRUE;
 
-$db['default']['hostname'] = Config::DB_HOST;
+$dbPort = defined('Config::DB_PORT') ? Config::DB_PORT : '3306';
+$db['default']['hostname'] = Config::DB_HOST . ':' . $dbPort;
 $db['default']['username'] = Config::DB_USERNAME;
 $db['default']['password'] = Config::DB_PASSWORD;
 $db['default']['database'] = Config::DB_NAME;

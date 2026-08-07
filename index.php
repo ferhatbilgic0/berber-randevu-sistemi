@@ -5,6 +5,7 @@ error_reporting(0);
 if (getenv('DB_HOST') !== false) {
     $baseUrl    = rtrim(getenv('BASE_URL') ?: 'http://localhost:8080', '/');
     $dbHost     = getenv('DB_HOST');
+    $dbPort     = getenv('DB_PORT') ?: '3306';
     $dbName     = getenv('DB_NAME') ?: 'railway';
     $dbUser     = getenv('DB_USERNAME') ?: 'root';
     $dbPass     = getenv('DB_PASSWORD') ?: '';
@@ -18,6 +19,7 @@ class Config
     const DEBUG_MODE = true;
 
     const DB_HOST     = '{$dbHost}';
+    const DB_PORT     = '{$dbPort}';
     const DB_NAME     = '{$dbName}';
     const DB_USERNAME = '{$dbUser}';
     const DB_PASSWORD = '{$dbPass}';
