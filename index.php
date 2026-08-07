@@ -15,7 +15,7 @@ class Config
 {
     const BASE_URL   = '{$baseUrl}';
     const LANGUAGE   = '{$language}';
-    const DEBUG_MODE = false;
+    const DEBUG_MODE = true;
 
     const DB_HOST     = '{$dbHost}';
     const DB_NAME     = '{$dbName}';
